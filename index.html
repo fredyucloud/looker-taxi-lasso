@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NYC Taxi Map - Lasso Selection Demo</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Leaflet Draw CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="src/style.css">
+    
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Roboto', Arial, sans-serif;
+        }
+        
+        #map-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .dev-notice {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .dev-notice strong {
+            color: #EA4335;
+        }
+    </style>
+</head>
+<body>
+    <div id="map-container">
+        <div id="map"></div>
+        <div id="info-panel"></div>
+        <div class="dev-notice">
+            <strong>DEV MODE:</strong> Esta es una versión de desarrollo local.
+            <br>Para usar en Looker Studio, ver README.md
+        </div>
+    </div>
+    
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- Leaflet Draw JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+    
+    <!-- Mock dscc for local development -->
+    <script>
+        // Mock Looker Studio dscc library for local testing
+        window.dscc = {
+            subscribeToData: function(callback, options) {
+                console.log('Mock dscc: subscribeToData called');
+                
+                // Generate mock data
+                const mockData = {
+                    tables: {
+                        DEFAULT: generateMockTaxiData(500) // Generate 500 sample points
+                    },
+                    style: {
+                        mapStyle: { value: 'standard' },
+                        showDrawingTools: { value: true },
+                        markerColor: { value: '#4285F4' }
+                    }
+                };
+                
+                // Call the callback with mock data
+                setTimeout(() => callback(mockData), 100);
+            },
+            
+            sendInteraction: function(interaction) {
+                console.log('Mock dscc: sendInteraction called', interaction);
+                alert(`Filtro aplicado:\n${interaction.data.values[0].length} viajes seleccionados\n\n(En Looker Studio, esto filtraría el dashboard completo)`);
+            },
+            
+            clearInteraction: function() {
+                console.log('Mock dscc: clearInteraction called');
+            },
+            
+            getConfig: function() {
+                return {
+                    markerColor: '#4285F4'
+                };
+            },
+            
+            objectTransform: function(data) {
+                return data;
+            }
+        };
+        
+        // Generate mock NYC taxi data
+        function generateMockTaxiData(count) {
+            const data = [];
+            
+            // NYC zones with approximate coordinates
+            const zones = [
+                { name: 'Times Square', lat: 40.7580, lng: -73.9855 },
+                { name: 'Upper East Side', lat: 40.7736, lng: -73.9566 },
+                { name: 'Lower Manhattan', lat: 40.7128, lng: -74.0060 },
+                { name: 'East Village', lat: 40.7264, lng: -73.9818 },
+                { name: 'Chelsea', lat: 40.7465, lng: -74.0014 }
+            ];
+            
+            for (let i = 0; i < count; i++) {
+                const zone = zones[Math.floor(Math.random() * zones.length)];
+                
+                // Add some randomness around the zone center
+                const latOffset = (Math.random() - 0.5) * 0.02;
+                const lngOffset = (Math.random() - 0.5) * 0.02;
+                
+                data.push({
+                    trip_id: `trip_${i + 1}`,
+                    latitude: zone.lat + latOffset,
+                    longitude: zone.lng + lngOffset,
+                    fare_amount: (Math.random() * 30 + 10).toFixed(2),
+                    tip_amount: (Math.random() * 8 + 2).toFixed(2)
+                });
+            }
+            
+            return data;
+        }
+        
+        console.log('%cDevelopment Mode Active', 'color: #4285F4; font-size: 16px; font-weight: bold;');
+        console.log('Esta página simula el entorno de Looker Studio para desarrollo local.');
+        console.log('Los datos son generados aleatoriamente para testing.');
+    </script>
+    
+    <!-- Main visualization script -->
+    <script src="src/index.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://developers.google.com/looker-studio/visualization/v1",
+  "name": "NYC Taxi Map with Lasso Selection",
+  "description": "Interactive map with polygon drawing tools for selecting taxi pickups",
+  "logoUrl": "https://raw.githubusercontent.com/googledatastudio/community-visualizations/master/docs/images/community-viz.png",
+  "organization": "Demo Organization",
+  "organizationUrl": "https://lookerstudio.google.com",
+  "supportUrl": "https://github.com/",
+  "packageUrl": "https://github.com/",
+  "privacyPolicyUrl": "https://github.com/",
+  "termsOfServiceUrl": "https://github.com/",
+  "devMode": true,
+  "components": [
+    {
+      "type": "METRIC",
+      "id": "trip_id",
+      "label": "Trip ID"
+    },
+    {
+      "type": "DIMENSION",
+      "id": "latitude",
+      "label": "Latitude"
+    },
+    {
+      "type": "DIMENSION",
+      "id": "longitude",
+      "label": "Longitude"
+    },
+    {
+      "type": "METRIC",
+      "id": "fare_amount",
+      "label": "Fare Amount"
+    },
+    {
+      "type": "METRIC",
+      "id": "tip_amount",
+      "label": "Tip Amount"
+    }
+  ],
+  "style": [
+    {
+      "type": "SELECT_SINGLE",
+      "id": "mapStyle",
+      "label": "Map Style",
+      "options": [
+        {
+          "label": "Standard",
+          "value": "standard"
+        },
+        {
+          "label": "Satellite",
+          "value": "satellite"
+        },
+        {
+          "label": "Dark",
+          "value": "dark"
+        }
+      ],
+      "defaultValue": "standard"
+    },
+    {
+      "type": "CHECKBOX",
+      "id": "showDrawingTools",
+      "label": "Show Drawing Tools",
+      "defaultValue": true
+    },
+    {
+      "type": "FONT_COLOR",
+      "id": "markerColor",
+      "label": "Marker Color",
+      "defaultValue": "#4285F4"
+    }
+  ]
+}
+
