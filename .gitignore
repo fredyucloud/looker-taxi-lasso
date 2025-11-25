@@ -1,2 +1,10 @@
-# No ignorar nada, queremos subir todo a GitHub Pages
+# Archivos de documentación e instrucciones internas
+README.md
+DEPLOYMENT.md
+PUSH_TO_GITHUB.txt
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+*.log
 
