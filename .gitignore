@@ -1,11 +1,66 @@
-# Archivos de documentación e instrucciones internas
+# ============================================
+# SOLO PERMITIR ARCHIVOS PARA DEMO STANDALONE
+# ============================================
+
+# Permitir explícitamente (lista blanca):
+# - index.html
+# - src/index-pro.js
+# - ucloud-grey.png
+
+# Ignorar TODO lo demás en esta carpeta
+*
+
+# Excepciones (NO ignorar estos archivos/carpetas)
+!.gitignore
+!index.html
+!ucloud-grey.png
+
+# Permitir carpeta src/
+!src/
+src/*
+!src/index-pro.js
+
+# ============================================
+# BLOQUEAR ARCHIVOS PRIVADOS/INNECESARIOS
+# ============================================
+
+# Documentación interna
 README.md
 DEPLOYMENT.md
+DEPLOYMENT_GCS.md
+DEPLOYMENT_MANUAL.md
 PUSH_TO_GITHUB.txt
 INSTRUCCIONES_PRIVADAS.txt
+ACTUALIZAR_GCS.txt
+PASOS_FINALES.txt
+
+# Archivos de integración custom (no funcionales)
+manifest.json
+config.json
+viz-bundle.js
+viz-style.css
+dscc.min.js
+cors.json
+deploy_to_gcs.ps1
+
+# Scripts de debug/test
+src/index-simple.js
+src/index-test.js
+src/index-fixed-transform.js
+src/index-with-transform.js
+src/index-raw-data.js
+src/index-codelab.js
+src/index-ultra-simple.js
+src/index-debug-*.js
+src/index-fixed.js
+src/index-official.js
+src/index-simple-config.js
+src/index-step-by-step.js
+src/index.js
+src/test-*.js
+src/style.css
 
 # Archivos del sistema
 .DS_Store
 Thumbs.db
 *.log
-

@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NYC Taxi Map - Lasso Selection Demo</title>
+    <title>NYC Taxi Analytics - Lasso Selection Demo</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -11,20 +14,111 @@
     <!-- Leaflet Draw CSS -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
     
+    <!-- Leaflet MarkerCluster CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    
     <!-- Custom CSS -->
     <link rel="stylesheet" href="src/style.css">
     
     <style>
+        * {
+            box-sizing: border-box;
+        }
+        
         body, html {
             margin: 0;
             padding: 0;
             height: 100%;
-            font-family: 'Roboto', Arial, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #0f1419;
+            color: #e8eaed;
+        }
+        
+        #app-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header Profesional */
+        .app-header {
+            background: linear-gradient(135deg, #1a73e8 0%, #4285f4 100%);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+            z-index: 1001;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .company-logo {
+            height: 40px;
+            filter: brightness(0) invert(1);
+            margin-right: 12px;
+            transition: transform 0.3s ease;
+        }
+        
+        .company-logo:hover {
+            transform: scale(1.05);
+        }
+        
+        .app-logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .app-subtitle {
+            font-size: 13px;
+            color: rgba(255,255,255,0.75);
+            font-weight: 400;
+            margin-top: 2px;
+        }
+        
+        .header-stats {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: rgba(255,255,255,0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            position: relative;
+            overflow: hidden;
         }
         
         #map-container {
-            width: 100%;
-            height: 100%;
+            flex: 1;
             position: relative;
         }
         
@@ -33,32 +127,323 @@
             height: 100%;
         }
         
-        .dev-notice {
-            position: absolute;
-            bottom: 10px;
-            left: 10px;
-            background: rgba(255, 255, 255, 0.9);
-            padding: 10px 15px;
-            border-radius: 6px;
-            font-size: 12px;
+        /* Panel Lateral */
+        .side-panel {
+            width: 320px;
+            background: #1a1f2e;
+            border-left: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: -4px 0 16px rgba(0,0,0,0.3);
             z-index: 1000;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
         }
         
-        .dev-notice strong {
-            color: #EA4335;
+        .panel-section {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .panel-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #4285f4;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+        
+        .metric-card {
+            background: rgba(66, 133, 244, 0.1);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(66, 133, 244, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            background: rgba(66, 133, 244, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.2);
+        }
+        
+        .metric-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 4px;
+        }
+        
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .metric-unit {
+            font-size: 14px;
+            color: rgba(255,255,255,0.5);
+            margin-left: 4px;
+        }
+        
+        /* Selection Info */
+        .selection-info {
+            background: linear-gradient(135deg, #34a853 0%, #46b764 100%);
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+            display: none;
+        }
+        
+        .selection-info.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .selection-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: white;
+        }
+        
+        .selection-count {
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+        }
+        
+        /* Instructions */
+        .instructions {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        .instructions strong {
+            color: #4285f4;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        /* Controls Overlay */
+        .controls-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .control-button {
+            background: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .control-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        }
+        
+        .control-button.active {
+            background: #4285f4;
+            color: white;
+        }
+        
+        /* Loading Spinner */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 20, 25, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(66, 133, 244, 0.3);
+            border-top-color: #4285f4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            z-index: 3000;
+            animation: slideUp 0.3s ease;
+            display: none;
+        }
+        
+        .toast.show {
+            display: block;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Marker Clusters Styling */
+        .marker-cluster {
+            background: rgba(66, 133, 244, 0.6);
+            border: 3px solid rgba(66, 133, 244, 0.8);
+        }
+        
+        .marker-cluster div {
+            background: rgba(66, 133, 244, 0.8);
+            color: white;
+            font-weight: 700;
         }
     </style>
 </head>
 <body>
-    <div id="map-container">
-        <div id="map"></div>
-        <div id="info-panel"></div>
-        <div class="dev-notice">
-            <strong>DEV MODE:</strong> Esta es una versión de desarrollo local.
-            <br>Para usar en Looker Studio, ver README.md
+    <div id="app-container">
+        <!-- Header Profesional -->
+        <div class="app-header">
+            <div class="header-left">
+                <img src="ucloud-grey.png" alt="UCloud Logo" class="company-logo">
+                <div class="app-logo">
+                    <div>NYC Taxi Analytics</div>
+                    <span class="app-subtitle">Lasso Selection Demo</span>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="total-trips">0</div>
+                    <div class="stat-label">Total Trips</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="avg-fare">$0</div>
+                    <div class="stat-label">Avg Fare</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="selected-count">0</div>
+                    <div class="stat-label">Selected</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Map Container -->
+            <div id="map-container">
+                <div id="map"></div>
+                
+                <!-- Loading Overlay -->
+                <div class="loading-overlay" id="loading" style="display: none;">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+            
+            <!-- Side Panel -->
+            <div class="side-panel">
+                <div class="panel-section">
+                    <div class="panel-title">📊 Estadísticas Generales</div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-label">Tarifa Promedio</div>
+                        <div class="metric-value">$<span id="side-avg-fare">0</span></div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-label">Propina Promedio</div>
+                        <div class="metric-value">$<span id="side-avg-tip">0</span></div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-label">Ingresos Totales</div>
+                        <div class="metric-value">$<span id="total-revenue">0</span></div>
+                    </div>
+                    
+                    <div class="selection-info" id="selection-info">
+                        <div class="selection-title">✓ Área Seleccionada</div>
+                        <div class="selection-count"><span id="sel-count">0</span> viajes</div>
+                        <div style="margin-top: 12px; font-size: 13px;">
+                            <div>Ingresos: $<span id="sel-revenue">0</span></div>
+                            <div>Tarifa Prom: $<span id="sel-fare">0</span></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel-section" style="flex: 1; overflow-y: auto;">
+                    <div class="panel-title">🎯 Instrucciones</div>
+                    <div class="instructions">
+                        <strong>Cómo usar:</strong>
+                        1. Usa las herramientas de dibujo en el mapa<br>
+                        2. Dibuja un polígono, rectángulo o círculo<br>
+                        3. Los puntos dentro del área se seleccionarán automáticamente<br>
+                        4. Las estadísticas se actualizarán en tiempo real<br><br>
+                        
+                        <strong>💡 Tip:</strong> Haz doble click para terminar de dibujar el polígono
+                    </div>
+                </div>
+                
+                <div class="panel-section" style="padding: 14px 20px; background: rgba(66, 133, 244, 0.1); margin-top: auto;">
+                    <div style="font-size: 11px; color: rgba(255,255,255,0.5);">
+                        <div style="margin-bottom: 8px;">
+                            <strong style="color: #4285f4;">DEMO MODE</strong><br>
+                            <span style="font-size: 10px;">Datos simulados</span>
+                        </div>
+                        <div style="padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.15);">
+                            <div style="color: rgba(255,255,255,0.35); font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px;">Desarrollado por</div>
+                            <strong style="color: rgba(255,255,255,0.75); font-size: 11px; display: block;">Fredy Sandoval</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
+    
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
     
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -66,8 +451,16 @@
     <!-- Leaflet Draw JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
     
+    <!-- Leaflet MarkerCluster JS -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    
     <!-- Mock dscc for local development -->
     <script>
+        // Show loading
+        document.addEventListener('DOMContentLoaded', function() {
+            showLoading();
+        });
+        
         // Mock Looker Studio dscc library for local testing
         window.dscc = {
             subscribeToData: function(callback, options) {
@@ -76,7 +469,7 @@
                 // Generate mock data
                 const mockData = {
                     tables: {
-                        DEFAULT: generateMockTaxiData(500) // Generate 500 sample points
+                        DEFAULT: generateMockTaxiData(1000) // Generate 1000 sample points for impressive demo
                     },
                     style: {
                         mapStyle: { value: 'standard' },
@@ -85,17 +478,23 @@
                     }
                 };
                 
-                // Call the callback with mock data
-                setTimeout(() => callback(mockData), 100);
+                // Call the callback with mock data after a short delay (simulate loading)
+                setTimeout(() => {
+                    hideLoading();
+                    callback(mockData);
+                    updateHeaderStats(mockData.tables.DEFAULT);
+                    showToast('✓ 1,000 viajes cargados exitosamente');
+                }, 800);
             },
             
             sendInteraction: function(interaction) {
                 console.log('Mock dscc: sendInteraction called', interaction);
-                alert(`Filtro aplicado:\n${interaction.data.values[0].length} viajes seleccionados\n\n(En Looker Studio, esto filtraría el dashboard completo)`);
+                showToast(`✓ ${interaction.data.values[0].length} viajes seleccionados`);
             },
             
             clearInteraction: function() {
                 console.log('Mock dscc: clearInteraction called');
+                showToast('✓ Selección limpiada');
             },
             
             getConfig: function() {
@@ -109,45 +508,124 @@
             }
         };
         
-        // Generate mock NYC taxi data
+        // Generate mock NYC taxi data with more realistic distributions
         function generateMockTaxiData(count) {
             const data = [];
             
             // NYC zones with approximate coordinates
             const zones = [
-                { name: 'Times Square', lat: 40.7580, lng: -73.9855 },
-                { name: 'Upper East Side', lat: 40.7736, lng: -73.9566 },
-                { name: 'Lower Manhattan', lat: 40.7128, lng: -74.0060 },
-                { name: 'East Village', lat: 40.7264, lng: -73.9818 },
-                { name: 'Chelsea', lat: 40.7465, lng: -74.0014 }
+                { name: 'Times Square', lat: 40.7580, lng: -73.9855, weight: 0.3 },
+                { name: 'Upper East Side', lat: 40.7736, lng: -73.9566, weight: 0.15 },
+                { name: 'Lower Manhattan', lat: 40.7128, lng: -74.0060, weight: 0.25 },
+                { name: 'East Village', lat: 40.7264, lng: -73.9818, weight: 0.15 },
+                { name: 'Chelsea', lat: 40.7465, lng: -74.0014, weight: 0.15 }
             ];
             
             for (let i = 0; i < count; i++) {
-                const zone = zones[Math.floor(Math.random() * zones.length)];
+                // Weighted random zone selection
+                const rand = Math.random();
+                let cumWeight = 0;
+                let zone = zones[0];
+                
+                for (const z of zones) {
+                    cumWeight += z.weight;
+                    if (rand <= cumWeight) {
+                        zone = z;
+                        break;
+                    }
+                }
                 
                 // Add some randomness around the zone center
                 const latOffset = (Math.random() - 0.5) * 0.02;
                 const lngOffset = (Math.random() - 0.5) * 0.02;
                 
+                // More realistic fare distribution
+                const baseFare = 5 + Math.random() * 25;
+                const tipRate = 0.15 + Math.random() * 0.15; // 15-30% tip
+                const tipAmount = baseFare * tipRate;
+                
                 data.push({
-                    trip_id: `trip_${i + 1}`,
+                    trip_id: `trip_${String(i + 1).padStart(6, '0')}`,
                     latitude: zone.lat + latOffset,
                     longitude: zone.lng + lngOffset,
-                    fare_amount: (Math.random() * 30 + 10).toFixed(2),
-                    tip_amount: (Math.random() * 8 + 2).toFixed(2)
+                    fare_amount: parseFloat(baseFare.toFixed(2)),
+                    tip_amount: parseFloat(tipAmount.toFixed(2)),
+                    zone: zone.name
                 });
             }
             
             return data;
         }
         
-        console.log('%cDevelopment Mode Active', 'color: #4285F4; font-size: 16px; font-weight: bold;');
-        console.log('Esta página simula el entorno de Looker Studio para desarrollo local.');
-        console.log('Los datos son generados aleatoriamente para testing.');
+        // UI Helper Functions
+        function showLoading() {
+            const loading = document.getElementById('loading');
+            if (loading) loading.style.display = 'flex';
+        }
+        
+        function hideLoading() {
+            const loading = document.getElementById('loading');
+            if (loading) loading.style.display = 'none';
+        }
+        
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if (toast) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        }
+        
+        function updateHeaderStats(data) {
+            if (!data || data.length === 0) return;
+            
+            const totalTrips = data.length;
+            const avgFare = data.reduce((sum, d) => sum + parseFloat(d.fare_amount), 0) / totalTrips;
+            
+            document.getElementById('total-trips').textContent = totalTrips.toLocaleString();
+            document.getElementById('avg-fare').textContent = '$' + avgFare.toFixed(2);
+            document.getElementById('selected-count').textContent = '0';
+            
+            // Side panel stats
+            const avgTip = data.reduce((sum, d) => sum + parseFloat(d.tip_amount), 0) / totalTrips;
+            const totalRevenue = data.reduce((sum, d) => sum + parseFloat(d.fare_amount) + parseFloat(d.tip_amount), 0);
+            
+            document.getElementById('side-avg-fare').textContent = avgFare.toFixed(2);
+            document.getElementById('side-avg-tip').textContent = avgTip.toFixed(2);
+            document.getElementById('total-revenue').textContent = totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        
+        // Export for use in other scripts
+        window.updateSelectionStats = function(selectedData, totalData) {
+            const selectionInfo = document.getElementById('selection-info');
+            const selectedCount = document.getElementById('selected-count');
+            
+            if (selectedData.length > 0) {
+                const avgFare = selectedData.reduce((sum, d) => sum + parseFloat(d.fare_amount), 0) / selectedData.length;
+                const totalRev = selectedData.reduce((sum, d) => sum + parseFloat(d.fare_amount) + parseFloat(d.tip_amount), 0);
+                
+                selectedCount.textContent = selectedData.length.toLocaleString();
+                document.getElementById('sel-count').textContent = selectedData.length.toLocaleString();
+                document.getElementById('sel-revenue').textContent = totalRev.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                document.getElementById('sel-fare').textContent = avgFare.toFixed(2);
+                
+                selectionInfo.classList.add('active');
+            } else {
+                selectedCount.textContent = '0';
+                selectionInfo.classList.remove('active');
+            }
+        };
+        
+        console.log('%c🗺️ NYC Taxi Analytics Demo', 'color: #4285F4; font-size: 20px; font-weight: bold;');
+        console.log('%cPowered by Looker Studio Community Visualizations', 'color: #34a853; font-size: 12px;');
+        console.log('Esta es una demostración técnica con datos simulados.');
     </script>
     
     <!-- Main visualization script -->
-    <script src="src/index.js"></script>
+    <script src="src/index-pro.js"></script>
 </body>
 </html>
 
